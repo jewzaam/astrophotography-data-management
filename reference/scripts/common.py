@@ -94,6 +94,8 @@ def camelCase(st):
     Convert a string to camelCase, removing non-alphanumeric characters and capitalizing each word except the first.
     """
     output = ''.join(x for x in st.title() if x.isalnum())
+    if not output:
+        return ''
     return output[0].lower() + output[1:]
 
 
@@ -554,15 +556,15 @@ def get_filenames(dirs: list, patterns=[".*\.fits$"], recursive=False, zips=Fals
             dir=replace_env_vars(dir)
             if not recursive:
                 print(os.listdir(dir))
-                for filename in (filename for filename in os.listdir(dir) if re.search(pattern, filename) or (zips and zipfile.is_zipfile(filename))):
+                for filename in (filename for filename in os.listdir(dir) if re.search(pattern, filename) or (zips and zipfile.is_zipfile(os.path.join(dir, filename)))):
                     # found a matching file or found a zip file
                     filename_path = os.path.join(dir, filename)
                     if zips and zipfile.is_zipfile(filename_path):
                         # Process ZIP archive
                         with zipfile.ZipFile(filename_path, 'r') as archive:
-                            for zip_filename in (filename for filename in archive.filelist if re.search(pattern, filename)):
+                            for zip_filename in (filename for filename in archive.filelist if re.search(pattern, filename.filename)):
                                 # add each contained filename that matches the pattern
-                                filenames.append(os.path(filename_path, zip_filename))
+                                filenames.append(os.path.join(filename_path, zip_filename.filename))
                     else:
                         # not a zip, simply add it
                         filenames.append(filename_path)
@@ -670,7 +672,7 @@ def enrich_metadata(data: dict, profileFromPath: bool, required_properties=[], d
 
         if printStatus and 'targetname' in enriched and last_targetname != enriched['targetname']:
             last_targetname=enriched['targetname']
-            profilename=f"{enriched['optic']}@f{enriched['focal_ratio']}+{enriched['camera']}"
+            profilename=f"{enriched.get('optic')}@f{enriched.get('focal_ratio')}+{enriched.get('camera')}"
             if last_profilename is not None:
                 # we have already printed something, so we need a newline for the next target.
                 print("")

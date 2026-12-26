@@ -38,7 +38,7 @@ check-deps: ## Check for missing system dependencies
 	@command -v sqlite3 >/dev/null 2>&1 || { echo "⚠️  sqlite3 not found, may be needed for database operations"; }
 	@printf "$(GREEN)✅ System dependencies check completed$(RESET)\n"
 
-clean: ## Remove temporary and backup files
+clean: ## Remove caches, build output, .venv, local/, scratch/ and logs/
 	# Python caches
 	@find . -name "*.pyc" -delete 2>/dev/null || true
 	@find . -name "__pycache__" -type d -exec rm -rf {} + 2>/dev/null || true

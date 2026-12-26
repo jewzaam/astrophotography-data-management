@@ -450,8 +450,8 @@ if __name__ == '__main__': # pragma: no cover
     args = vars(parser.parse_args())
 
     # Convert comma-delimited strings to lists if provided, otherwise set to None
-    darks_required_properties = args["darks_required_properties"].split(",") if args["darks_required_properties"] else None
-    flats_required_properties = args["flats_required_properties"].split(",") if args["flats_required_properties"] else None
+    darks_required_properties = args["darks_required_properties"].split(",") if args["darks_required_properties"] else []
+    flats_required_properties = args["flats_required_properties"].split(",") if args["flats_required_properties"] else []
 
     cc = CopyCalibration(
         src_bias_dir=args["src_bias_dir"],
